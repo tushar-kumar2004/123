@@ -1,0 +1,157 @@
+#include <stdio.h>
+#include <stdbool.h>
+
+#define MAX_PARTITIONS 10
+#define MAX_PROCESSES 10
+
+// Structure for Partition
+struct Partition {
+
+    int id;
+    int size;
+    bool allocated;
+};
+
+// Structure for Process
+struct Process {
+
+    int id;
+    int size;
+    int partition_id;
+};
+
+// Global arrays
+struct Partition partitions[MAX_PARTITIONS];
+struct Process processes[MAX_PROCESSES];
+
+int num_partitions = 0;
+int num_processes = 0;
+
+// Initialize partitions
+void initializePartitions() {
+
+    partitions[0].id = 1;
+    partitions[0].size = 50;
+    partitions[0].allocated = false;
+
+    partitions[1].id = 2;
+    partitions[1].size = 100;
+    partitions[1].allocated = false;
+
+    partitions[2].id = 3;
+    partitions[2].size = 500;
+    partitions[2].allocated = false;
+
+    num_partitions = 3;
+}
+
+// Initialize processes
+void initializeProcesses() {
+
+    processes[0].id = 1;
+    processes[0].size = 80;
+    processes[0].partition_id = -1;
+
+    processes[1].id = 2;
+    processes[1].size = 150;
+    processes[1].partition_id = -1;
+
+    num_processes = 2;
+}
+
+// Display partitions
+void displayPartitions() {
+
+    int i;
+
+    printf("Partitions:\n");
+    printf("ID\tSize\tAllocated\n");
+
+    for(i = 0; i < num_partitions; i++) {
+
+        printf("%d\t%d\t%s\n",
+               partitions[i].id,
+               partitions[i].size,
+               partitions[i].allocated ? "Yes" : "No");
+    }
+
+    printf("\n");
+}
+
+// Display processes
+void displayProcesses() {
+
+    int i;
+
+    printf("Processes:\n");
+    printf("ID\tSize\tPartition ID\n");
+
+    for(i = 0; i < num_processes; i++) {
+
+        printf("%d\t%d\t",
+
+               processes[i].id,
+               processes[i].size);
+
+        if(processes[i].partition_id == -1)
+            printf("Not Allocated\n");
+        else
+            printf("%d\n", processes[i].partition_id);
+    }
+
+    printf("\n");
+}
+
+// First Fit Allocation
+void firstFit() {
+
+    int i, j;
+
+    for(i = 0; i < num_processes; i++) {
+
+        for(j = 0; j < num_partitions; j++) {
+
+            if(!partitions[j].allocated &&
+               partitions[j].size >= processes[i].size) {
+
+                // Allocate partition
+                partitions[j].allocated = true;
+
+                processes[i].partition_id = partitions[j].id;
+
+                printf("Process %d allocated to Partition %d\n",
+                       processes[i].id,
+                       partitions[j].id);
+
+                break;
+            }
+        }
+
+        // If process not allocated
+        if(processes[i].partition_id == -1) {
+
+            printf("Process %d cannot be allocated\n",
+                   processes[i].id);
+        }
+    }
+}
+
+int main() {
+
+    initializePartitions();
+    initializeProcesses();
+
+    printf("Initial State:\n\n");
+
+    displayPartitions();
+    displayProcesses();
+
+    firstFit();
+
+    printf("\nAfter Allocation:\n\n");
+
+    displayPartitions();
+    displayProcesses();
+
+    return 0;
+}
